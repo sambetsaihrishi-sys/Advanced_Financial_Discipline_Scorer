@@ -1,5 +1,5 @@
 import sqlite3
-import bcrypt
+import hashlib
 
 # ---------------- CONNECTION ----------------
 def connect():
@@ -22,7 +22,7 @@ def create_user_table():
 def register_user(username, password):
     conn = connect()
     c = conn.cursor()
-    hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
+    hashed = hashlib.sha256(password.encode()).hexdigest()
     c.execute("INSERT INTO users (username, password) VALUES (?, ?)",
               (username, hashed))
     conn.commit()
@@ -36,7 +36,7 @@ def login_user(username, password):
     conn.close()
 
     if user:
-        if bcrypt.checkpw(password.encode(), user[2]):
+        if hashlib.sha256(password.encode()).hexdigest() == user[2]:
             return user
     return None
 
